@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /wp-*/
+Disallow: /*?s=
+
+Sitemap: http://206.119.177.72/fsecome/sitemap.xml

@@ -45,6 +45,21 @@
     })();
   }
 
+  function renderCategoryCards(landingSlug) {
+    var box = document.getElementById('wp-category-cards'); if (!box) return;
+    fetch(abs('/fsecome/assets/products-catalog.json')).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(items){
+        var list = (items||[]).filter(function(it){ return it.category === landingSlug; });
+        if (!list.length) { box.style.display='none'; return; }
+        box.innerHTML = '<div class="wp-cat-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px;margin-top:34px">' + list.map(function(it){
+          return '<div class="product-card" style="background:#fff;border:1px solid #eceff2;border-radius:10px;overflow:hidden">'
+            + '<a href="'+esc(it.href)+'" style="display:block;text-decoration:none;color:inherit">'
+            + '<img src="'+abs(it.img)+'" alt="'+esc(it.title)+'" loading="lazy" style="display:block;width:100%;height:210px;object-fit:contain;background:#f7f8fa">'
+            + '<h3 style="font-size:16px;line-height:1.45;margin:14px 16px 18px;font-weight:600">'+esc(it.title)+'</h3></a></div>';
+        }).join('') + '</div>';
+      }).catch(function(){});
+  }
+
   function specTable(specs) {
     if (!specs || !specs.length) return '';
     var rows = specs.filter(function (r) { return r && r.label; }).map(function (r) {
@@ -172,6 +187,7 @@
       if (c) c.textContent = dec(p.title);
       var crumbCat = document.querySelector('[data-wp-cat]');
       if (crumbCat && p.categories && p.categories[0]) crumbCat.textContent = p.categories[0].name;
+      renderCategoryCards(slug);
       document.dispatchEvent(new CustomEvent('wp-product-loaded', { detail: p }));
     }).catch(function (e) {
       titleEl.textContent = 'Product not found';
